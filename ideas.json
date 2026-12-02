@@ -1592,5 +1592,99 @@
       }
     ],
     "timestamp": "2026-10-28"
+  },
+  {
+    "id": "VC-013",
+    "title": "Preços",
+    "status": "Concept",
+    "excerpt": "A grocery price tracker for the supermarket aisle: scan a barcode on an iPhone and see today's online price at the chain you're standing in, what you paid before, and how the price has moved over time. Confirmed purchases are stored as real paid prices, kept apart from the prices read online.",
+    "features": [
+      "Barcode scanning with the phone camera in a Safari web app (PWA), added to the home screen",
+      "Product details on first scan from Open Food Facts: name, brand, pack size, photo, category, Nutri-Score",
+      "Online price at Continente and Pingo Doce, with a trend vs ~6 months ago",
+      "Store detected automatically by GPS + OpenStreetMap (nearest supermarket within ~200 m)",
+      "Price box prefilled with the online price of the chain you're in: confirm or correct it, then save",
+      "Paid prices kept separate from online prices; last, lowest and average paid",
+      "Graph per product: a stepped line per chain (online) plus dots for paid prices",
+      "Barcode-to-chain matching by Claude Code + Cesta MCP, once per new product, with an exact EAN check on Continente and a strict multipack rule",
+      "Daily price history read by a plain script, no AI, with Cesta as the fallback for pages that keep failing",
+      "\"Wrong product?\" button that removes a bad match and its prices",
+      "Portuguese (pt-PT) interface: dd/mm/aa dates, prices as 1,05 €",
+      "Private by design: reachable only over Tailscale, server bound to 127.0.0.1"
+    ],
+    "stages": [
+      "Phase 0: infrastructure: repo, Tailscale HTTPS, Cesta MCP connected to Claude Code",
+      "Phase 1: scan + paid price history",
+      "Phase 2: Open Food Facts details",
+      "Phase 3: matching with Cesta",
+      "Phase 4: daily tracker",
+      "Phase 5: GPS store detection + prefilled price",
+      "Phase 6: comparisons + graph",
+      "Phase 7: hardening: systemd, cron, log rotation, backups, health page"
+    ],
+    "advantages": [
+      "Both numbers that matter at the shelf, on one screen: today's online price and what you actually paid before",
+      "Paid prices are the truth; online prices are labelled as such and always editable",
+      "AI is used only for the hard part, finding the right product once; the daily reading is a free script",
+      "Exact EAN matching on Continente avoids the classic multipack and size mix-ups",
+      "No App Store, no Xcode, no yearly fee: a web app that works in Safari today",
+      "Keeps working if the shops block the daily script, by falling back to Cesta"
+    ],
+    "pitfalls": [
+      "Shops may block the server's daily requests, pushing every reading through Cesta and the Claude allowance",
+      "Online price is not always the shelf price (card discounts, local prices)",
+      "Open Food Facts often doesn't know Portuguese private-label products",
+      "Pingo Doce lists no EAN, so its matches rely on brand, variant and pack size",
+      "Headless Claude Code's MCP sign-in can expire and fail quietly without a health page",
+      "Shops' terms of use are a grey area: fine for low-volume personal use, a legal question before publishing any prices",
+      "Lidl, Aldi and Mercadona publish no full online price list, so only paid prices for those"
+    ],
+    "roadmap": [
+      {
+        "task": "Phase 0: Tailscale HTTPS, project repo, Cesta MCP in Claude Code",
+        "done": false,
+        "complexity": "Low"
+      },
+      {
+        "task": "Phase 1: scanner, product screen, save paid price, history, recent purchases",
+        "done": false,
+        "complexity": "Medium"
+      },
+      {
+        "task": "Phase 2: Open Food Facts details, ask for the name when unknown",
+        "done": false,
+        "complexity": "Low"
+      },
+      {
+        "task": "Phase 3: matcher (Claude Code + Cesta), chain_links, \"searching…\" state, \"Wrong product?\"",
+        "done": false,
+        "complexity": "High"
+      },
+      {
+        "task": "Phase 4: daily tracker, cron, failure counter, fallback to the matcher",
+        "done": false,
+        "complexity": "Medium"
+      },
+      {
+        "task": "Phase 5: GPS → OpenStreetMap store detection, prefilled price",
+        "done": false,
+        "complexity": "Medium"
+      },
+      {
+        "task": "Phase 6: comparisons and graph",
+        "done": false,
+        "complexity": "Medium"
+      },
+      {
+        "task": "Phase 7: systemd, log rotation, backups, health page",
+        "done": false,
+        "complexity": "Low"
+      },
+      {
+        "task": "Later: €/kg and €/L, Open Prices, Auchan, receipt scanning, price alerts, multi-user",
+        "done": false
+      }
+    ],
+    "timestamp": "2026-12-02"
   }
 ]
