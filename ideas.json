@@ -1659,7 +1659,8 @@
       "Cold start: aggregates are empty until Braga has enough contributors",
       "Paying per price invites fake entries; only verified prices may earn",
       "Receipts and locations are personal data: aliases, 30-day photo deletion, nothing per person shown",
-      "Paying people is income on their side; the payout method is not settled yet"
+      "Paying people is income on their side; the payout method is not settled yet",
+      "Own-brand products never match across chains by barcode; comparing them needs a human-approved equivalence"
     ],
     "roadmap": [
       {
@@ -1743,7 +1744,7 @@
         "complexity": "High"
       },
       {
-        "task": "Later: smart shopper ranking, store guardians, public monthly index, €/kg, more chains and cities",
+        "task": "Later: own-brand equivalents (LLM proposes, human approves), smart shopper ranking, store guardians, public monthly index, €/kg, more chains and cities",
         "done": false
       }
     ],
