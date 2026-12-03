@@ -1604,13 +1604,15 @@
       "Online price at Continente and Pingo Doce, with a trend vs ~6 months ago",
       "Store detected automatically by GPS + OpenStreetMap (nearest supermarket within ~200 m)",
       "Price box prefilled with the online price of the chain you're in: confirm or correct it, then save",
+      "Offline queue: prices saved without signal in the shop are sent later, exactly once",
       "Paid prices kept separate from online prices; last, lowest and average paid",
       "Graph per product: a stepped line per chain (online) plus dots for paid prices",
-      "Barcode-to-chain matching by Claude Code + Cesta MCP, once per new product, with an exact EAN check on Continente and a strict multipack rule",
-      "Daily price history read by a plain script, no AI, with Cesta as the fallback for pages that keep failing",
+      "Barcode-to-chain matching by headless Claude + a price MCP, once per new product: Claude only returns JSON and a script checks it, with an exact EAN check on Continente and a strict multipack rule",
+      "Daily price history read by a plain script, no AI, paced politely, with the matcher as the fallback for pages that keep failing",
       "\"Wrong product?\" button that removes a bad match and its prices",
       "Portuguese (pt-PT) interface: dd/mm/aa dates, prices as 1,05 €",
-      "Private by design: reachable only over Tailscale, server bound to 127.0.0.1",
+      "Private by design in Part 1: one household (two iPhones), reachable only over Tailscale, location worked out on the phone",
+      "Usual basket worked out from your purchases: a weekly email with the cheapest chain, price-drop emails, an in-store banner, and alerts when approaching a shop",
       "Community pool (Part 2, Braga first): every price saved for yourself also feeds shared aggregates per chain, city and week",
       "Basket index chart: one small basket icon per chain at its cost for identical products — the public showcase",
       "Contributors see everything: per-product prices per chain, \"your basket, priced elsewhere\", price-drop alerts",
@@ -1664,82 +1666,67 @@
     ],
     "roadmap": [
       {
-        "task": "Phase 0: Tailscale HTTPS, project repo, Cesta MCP in Claude Code",
+        "task": "M0: foundations: skeleton, SQLite migrations, Tailscale HTTPS, systemd, tested backups, CI",
         "done": false,
         "complexity": "Low"
       },
       {
-        "task": "Phase 1: scanner, product screen, save paid price, history, recent purchases",
+        "task": "M1: first shopping trip: barcode validation, scan, Open Food Facts name, price entry, offline queue, both users",
         "done": false,
         "complexity": "Medium"
       },
       {
-        "task": "Phase 2: Open Food Facts details, ask for the name when unknown",
+        "task": "M2: risk tests: new price MCP, Continente (3 days + rate limit), Pingo Doce",
         "done": false,
         "complexity": "Low"
       },
       {
-        "task": "Phase 3: matcher (Claude Code + Cesta), chain_links, \"searching…\" state, \"Wrong product?\"",
+        "task": "M3–M4: product screen and matching (any MCP, checked JSON, no multipack mistakes)",
         "done": false,
         "complexity": "High"
       },
       {
-        "task": "Phase 4: daily tracker, cron, failure counter, fallback to the matcher",
+        "task": "M5: daily price tracker with a week of prices and no gaps",
         "done": false,
         "complexity": "Medium"
       },
       {
-        "task": "Phase 5: GPS → OpenStreetMap store detection, prefilled price",
+        "task": "M6–M7: GPS store on the phone, prefilled price, stats, trend, graph, online vs shelf gap",
         "done": false,
         "complexity": "Medium"
       },
       {
-        "task": "Phase 6: comparisons and graph",
+        "task": "M8: usual basket, weekly and price-drop emails, in-store banner",
         "done": false,
         "complexity": "Medium"
       },
       {
-        "task": "Phase 7: systemd, log rotation, backups, health page",
+        "task": "M9: health page, alerts, a real week of use by both users",
         "done": false,
         "complexity": "Low"
       },
       {
-        "task": "Phase 8: magic-link accounts, aliases, public site",
+        "task": "M10: legal check, privacy, public URL, magic-link accounts, aliases, matcher on the Claude API",
         "done": false,
         "complexity": "Medium"
       },
       {
-        "task": "Phase 9: shared pool, verification, outlier flags, photo deletion",
+        "task": "M11–M12: shared pool, verification, photo deletion, receipt scanning",
         "done": false,
         "complexity": "High"
       },
       {
-        "task": "Phase 10: receipt scanning",
+        "task": "M13–M14: contributor access, web push, near-shop alerts (native app if approved)",
         "done": false,
         "complexity": "High"
       },
       {
-        "task": "Phase 11: contributor access, basket elsewhere, alerts",
+        "task": "M15–M16: Braga basket index, public teaser, deals, forum, discussion bot",
         "done": false,
         "complexity": "Medium"
       },
       {
-        "task": "Phase 12: Braga basket index chart and public teaser",
-        "done": false,
-        "complexity": "Medium"
-      },
-      {
-        "task": "Phase 13: deals feed, forum, discussion bot",
-        "done": false,
-        "complexity": "Medium"
-      },
-      {
-        "task": "Phase 14: points ledger, missions, impact stats",
-        "done": false,
-        "complexity": "Medium"
-      },
-      {
-        "task": "Phase 15: 500 € boost: paid gaps, pro-scanner checks, monthly prize",
+        "task": "M17–M18: points ledger, missions, 500 € boost with pro-scanner checks and payouts",
         "done": false,
         "complexity": "High"
       },
