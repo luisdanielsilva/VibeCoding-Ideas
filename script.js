@@ -13,7 +13,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (lightbox) lightbox.style.display = 'none';
 
     // Load ideas from JSON
-    fetch('ideas.json')
+    // cache: 'no-cache' = always ask the server (a 304 costs nothing), so a new idea shows on the next visit.
+    fetch('ideas.json', { cache: 'no-cache' })
         .then(response => response.json())
         .then(ideas => {
             renderIdeas(ideas);
@@ -180,7 +181,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function loadDescription(id) {
         if (descriptionCache[id]) return Promise.resolve(descriptionCache[id]);
-        return fetch('descriptions/' + encodeURIComponent(id) + '.md')
+        return fetch('descriptions/' + encodeURIComponent(id) + '.md', { cache: 'no-cache' })
             .then(response => {
                 if (!response.ok) throw new Error('HTTP ' + response.status);
                 return response.text();
