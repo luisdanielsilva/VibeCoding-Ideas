@@ -9,9 +9,9 @@ no dependencies. Live at <https://www.singleuseapps.com/vibecodingideas/>.
 `github.com/luisdanielsilva/VibeCoding-Ideas`. That is deliberate (chosen 2026-09-14), but it has two
 consequences that matter:
 
-1. **The deploy overwrites this directory.** GitHub Actions rsyncs with `--delete` into this same path,
-   so uncommitted local edits are reverted by the next push from anywhere. Always commit before pushing.
-   `.git` and `.github` are rsync-excluded and therefore survive deploys.
+1. **Deploying = fast-forwarding this checkout.** The server updates it from GitHub `main` every minute
+   (see Deploy). Never edit files here directly: local edits make the updater stop (it refuses to
+   overwrite them) until they are removed. Work on GitHub or in another clone, and push to `main`.
 2. **The nginx dotfile deny rule is load-bearing.** Without it `.git/` is publicly fetchable and the whole
    repo history can be reconstructed by anyone. Never remove it:
 
@@ -25,8 +25,16 @@ consequences that matter:
 
 ## Deploy
 
-`git push` to `main` → GitHub Actions → Tailscale + rsync into `/var/www/vibecodingideas/` → nginx reload.
-See `.github/workflows/deploy.yml`. Secrets: `TAILSCALE_AUTHKEY`, `VPS_HOST`, `VPS_PASSWORD`.
+`git push` to `main` → live within about a minute. Since 2026-12-08 there is no GitHub Action: the old one
+could no longer log in (SSH needs 2FA) and its secrets were deleted. Instead the server pulls:
+- `~/.local/bin/vibecoding-pull.sh`, run every minute by the systemd user timer `vibecoding-pull.timer`
+  (units in `~/.config/systemd/user/`, user `deploy`, linger on so it runs after a reboot);
+- it does `git fetch` + `git merge --ff-only origin/main` here, and nothing when there's nothing new;
+- if this checkout has local edits, isn't on `main`, or diverged, it changes nothing and fails, which emails
+  the ops address once a day (`OnFailure=precojusto-alert@…`, borrowed from Preços).
+
+Check it: `systemctl --user status vibecoding-pull.timer` and `journalctl --user -u vibecoding-pull.service`.
+No build step and no nginx reload: nginx serves the files as they are.
 
 Served as a path on the `www.singleuseapps.com` vhost via `root /var/www` (not `alias`), so
 `/vibecodingideas/x` maps to `/var/www/vibecodingideas/x`.
@@ -36,8 +44,7 @@ Served as a path on the `www.singleuseapps.com` vhost via `root /var/www` (not `
 Claude cannot edit nginx configs or write outside this directory. For server changes: stage the new config
 (e.g. `~/name.new`), show a diff, and have the user run one line with the `!` prefix — always
 `sudo cp <backup> && sudo cp <new> && sudo nginx -t && sudo systemctl reload nginx`, so a bad config is
-caught by `nginx -t` before the reload. Alternatively the deploy workflow already runs `sudo -S` over SSH,
-so directory creation/chown can be done by editing `deploy.yml` instead.
+caught by `nginx -t` before the reload.
 
 ## ideas.json is the database
 
