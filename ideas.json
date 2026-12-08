@@ -1736,5 +1736,70 @@
       }
     ],
     "timestamp": "2026-12-02"
+  },
+  {
+    "id": "VC-014",
+    "title": "Casa de Investimentos MCP",
+    "status": "Concept",
+    "excerpt": "An MCP server that gives an LLM the detail of your Save & Grow PPR, the savings product at Casa de Investimentos: what the product is, and your own holding, position and performance. Read only.",
+    "features": [
+      "MCP server an LLM connects to, for one product: the Save & Grow PPR at Casa de Investimentos",
+      "Product detail, read from the firm's own pages and the current KID, each figure with the date it was read: a PPR invested in shares, no capital guarantee, two unit classes (Founders and Prime), minimums, fees, risk class and published past performance",
+      "Your position in that product: which class you hold, how many units, what it is worth, the money paid in, and how the holding has performed",
+      "Holding, position and performance are three views of the same savings product, not three accounts",
+      "Two tools only: product() for the public detail, position() for your account",
+      "Read only — subscriptions, top-ups and redemptions stay in the Portal do Cliente",
+      "Every answer says whether a number is the product's or yours, and the day it was read",
+      "Other Casa de Investimentos products (individual portfolios, the global equity fund, the short-term bond fund) are out of scope"
+    ],
+    "stages": [
+      "Write the questions this server answers: what Save & Grow is, which class you hold, what it costs, what your position is worth, how it has performed",
+      "product(): public Save & Grow detail from the firm's pages and the current KID, stored with URL and date",
+      "One real Portal do Cliente session: write down the position fields the portal actually shows",
+      "position(): your holding, value, money paid in and performance from those fields, or from a statement you export if the portal refuses a program",
+      "Connect an assistant and check the answers against the portal and the public page on the same day"
+    ],
+    "advantages": [
+      "The assistant answers from this savings product, not from a generic description of PPRs",
+      "Your value and performance sit next to the product facts that explain them: class, fees, and a price that moves",
+      "Fees and published returns are re-read, so a later change on the firm's page is not stuck in a prompt",
+      "Read only: a question cannot subscribe, top up or redeem",
+      "Any assistant that speaks MCP can use the same server"
+    ],
+    "pitfalls": [
+      "The client portal has no documented API. The position schema is confirmed on a real login; if a program cannot read the portal, position() comes from a statement you export",
+      "Founders and Prime are the same fund with different minimums and fees. The wrong class misstates the cost and can misstate the performance",
+      "A fee, a risk class or a return copied into a prompt goes stale. Every figure needs the day it was read",
+      "The fund's published past performance and your holding's performance are different numbers, and neither is a forecast",
+      "PPR tax depends on the person and on the redemption. The server can quote the product's published wording; it does not compute a tax bill or recommend a redemption",
+      "The portal password stays on your machine, out of the repo, the prompt and the tool result"
+    ],
+    "roadmap": [
+      {
+        "task": "Fix the question list: product, class, cost, value, performance",
+        "done": false
+      },
+      {
+        "task": "product(): Save & Grow detail from the firm's pages and the current KID, with URL and date",
+        "done": false
+      },
+      {
+        "task": "Read one real Portal do Cliente session and write down the position fields it shows",
+        "done": false
+      },
+      {
+        "task": "position(): class, units, value, money paid in, performance, dated",
+        "done": false
+      },
+      {
+        "task": "Statement fallback if the portal refuses a program reading your own account",
+        "done": false
+      },
+      {
+        "task": "Connect an assistant; answers match the portal and the public page on the same day",
+        "done": false
+      }
+    ],
+    "timestamp": "2026-12-07"
   }
 ]
