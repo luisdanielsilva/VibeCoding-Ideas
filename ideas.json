@@ -728,123 +728,91 @@
     "id": "VC-005",
     "title": "PropInsight",
     "status": "Concept",
-    "excerpt": "The evidence layer for property decisions: a configurable scraper that collects listings into one normalized schema, keeps every run as a timestamped snapshot, and serves both bulk exports and a two-call query API — single listing, and scored comparable set with the local market's velocity attached. It never decides what anything is worth.",
+    "excerpt": "Personal tracker for idealista.pt homes in Braga, sale and rent, with apartments and houses never mixed in one statistic. TypeScript (Node) and SQLite keep price history and time on market, and link relisted or duplicate homes by photo fingerprints, with doubtful pairs reviewed by a person. An MCP server is how the database is queried: there is no website or dashboard. It supplies evidence and never values a property or computes a return.",
     "features": [
-      "Declarative per-portal site profiles — adding or repairing a portal is a config edit, not code",
-      "One normalized schema across every source, with provenance (URL + fetch timestamp) on every row",
-      "Automatic headless-browser fallback for JavaScript-rendered listings",
-      "Timestamped snapshots — every run appends, nothing is ever overwritten",
-      "Market velocity from snapshot history: days-on-market, absorption rate, price-cut rate, new-supply rate",
-      "Cross-agency deduplication, so one property listed by three agencies counts once",
-      "Query API — listing(url) and comparables(subject, rules): the entire contract DealScope (VC-011) runs on",
-      "Rule-based comparable matching: radius, typology, area band, condition, recency — with sample size always reported",
-      "Comp statistics as a distribution: median price/m², spread, and the subject's percentile rank",
-      "Export to CSV, JSON, SQLite or Postgres for spreadsheets, notebooks and BI tools",
-      "Optional proxy pool: rotation, sticky sessions, geo-targeting and per-node failover",
-      "Resumable, idempotent crawls with local page caching",
-      "Polite by default: robots.txt, rate limits and concurrency caps applied per target",
-      "Scheduled runs with an alert the moment a profile stops extracting"
+      "idealista.pt listings for Braga city, sale and rent, every parish named as idealista names it",
+      "Apartments and houses collected together and never mixed in one statistic",
+      "TypeScript (Node 20+) and SQLite; no headless browser and no Docker",
+      "Price history written only when the asking price changes, with time on market from the first listing of the home",
+      "Relisted or duplicate homes linked by photo fingerprints (pHash/dHash); doubtful pairs reviewed by a person",
+      "MCP server as the query interface: market stats, price drops, time on market, listing search and review tools",
+      "No website or dashboard; an optional photo-review page is the last, deferred stage",
+      "Swappable source adapter: idealista HTML first; an API, another portal or agency feeds can plug into the same interface",
+      "Every listing traceable to its page URL and the times it was first and last seen",
+      "Small groups shown with sample size and a low-sample mark when n < 10",
+      "Asking prices kept distinct from sold prices; gone after two missed successful runs is not treated as sold",
+      "Rotating residential proxies with randomised pacing and stop-on-block; proxies are routing, not permission",
+      "No personal data stored: no agent names, phones or listing descriptions",
+      "Evidence only: never values a property or computes a rental yield or other return"
     ],
     "stages": [
-      "Common listing schema and output writers (CSV/JSON)",
-      "HTTP fetcher with extraction driven by a site-profile config",
-      "Site-profile format, proven by adding a second portal without new code",
-      "Headless-browser fallback (Playwright) for dynamic portals",
-      "Snapshot storage with run-over-run price diffing",
-      "Politeness layer: robots.txt, delays, concurrency caps, page cache",
-      "Cross-agency deduplication ahead of any statistic",
-      "Market velocity metrics derived from snapshot history",
-      "Query API serving single listings and scored comparable sets to DealScope (VC-011)",
-      "Pluggable proxy layer with rotation, geo-targeting and failover",
-      "Scheduling and extraction-failure alerting"
+      "Schema, migrations and invented fixture listings covering relist, duplicate, shared renders, sale-to-rent, area correction and short photo sets",
+      "Matching engine: photo fingerprints, decision rules, events and reversible links",
+      "Daily statistics and SQL views, with low-sample flags",
+      "MCP server: read tools and review tools, run locally against fixtures",
+      "Network layer: proxy sessions, header profiles, jitter, backoff, stop-on-block and bandwidth budget",
+      "idealista source adapter: search slicing, raw page save, parser and run validation",
+      "Scheduling, gone rule, photo backfill, and MCP deployed with its own key",
+      "Optional photo-review page, only if chat review proves too slow"
     ],
     "advantages": [
-      "One tool and one schema across portals that all publish differently",
-      "Portal redesigns are a config edit rather than a rewrite",
-      "Builds a private price history that no portal exposes publicly",
-      "Snapshot history yields absorption and days-on-market — numbers a single scrape cannot produce at all",
-      "Serves a buyer tracking a neighbourhood and a developer sizing competing supply from the same dataset",
-      "Clean contract with DealScope (VC-011): supplies evidence, never computes a return",
-      "Useful entirely on its own — the output is a CSV, not a dependency",
-      "Portable output that drops straight into a spreadsheet or a script",
-      "Narrow, well-defined scope — genuinely finishable"
+      "Builds a private Braga price history that a single scrape cannot produce",
+      "Price drops and time on market come from repeated runs, including hidden drops when a home is relisted cheaper",
+      "Photo fingerprints plus human review keep one home from counting as several",
+      "Apartments and houses stay in separate statistics, so a house median cannot hide inside an apartment figure",
+      "MCP lets an assistant query the database without a website or dashboard",
+      "Supplies evidence to DealScope (VC-011) and never computes a return",
+      "Useful on its own: the dataset can be queried even if no decision tool is built",
+      "Source adapter is swappable if the first HTML adapter has to be replaced",
+      "Narrow scope — one city, one portal, sale and rent — is finishable"
     ],
     "pitfalls": [
+      "idealista's terms require written authorisation for automated collection",
       "Anti-scraping measures: rate limiting, CAPTCHAs, IP blocking",
-      "Frequent portal redesigns silently break extraction selectors, so failure alerting is a launch requirement rather than a refinement",
       "Asking prices are not sold prices — they run systematically optimistic, and every downstream consumer must be told so",
-      "Comparable matching rules are the quality ceiling: a loose radius or area band yields a comp set that looks rich and means nothing",
-      "Residential proxy services are a recurring per-GB cost and vary widely in quality and sourcing ethics",
-      "Terms-of-service and data-reuse restrictions vary per site",
-      "Dirty source data — missing areas, inconsistent units, duplicate listings",
-      "The same property relisted by several agencies inflates every count unless deduplication runs first"
+      "Gone after two missed runs is not the same as sold, so disappearance is a weak stand-in for absorption",
+      "A wrong automatic photo link invents a price drop; doubtful pairs must wait for a person",
+      "Residential proxies are a recurring per-GB cost and vary in quality and sourcing ethics",
+      "Parser breakage after a site redesign can look like a market crash unless run validation rejects the collection",
+      "Dirty source data — missing areas, mixed units, duplicate listings",
+      "Small parish × kind × rooms groups are common; figures without sample size would overclaim",
+      "DealScope (VC-011) currently expects listing() and comparables(); this plan exposes MCP tools instead, so that pairing is not specified here"
     ],
     "roadmap": [
       {
-        "task": "Common listing schema + CSV/JSON writers",
+        "task": "Stage 1: schema, migrations and ~30 invented test listings (relist with price drop, two agencies same home, shared renders, sale → rent, area correction, < 5 photos). Done when fixtures load and constraints hold",
         "done": false
       },
       {
-        "task": "HTTP fetcher and config-driven field extraction",
+        "task": "Stage 2: matching engine (pHash/dHash, decision rules, events, reversible links). Done when all fixture cases are classified correctly and unlink recomputes",
         "done": false
       },
       {
-        "task": "Site profile format + first portal profile",
+        "task": "Stage 3: statistics into daily_stats plus views. Done when figures on fixtures match hand-calculated values and low-sample flags are set",
         "done": false
       },
       {
-        "task": "Playwright fallback for JS-rendered listing pages",
+        "task": "Stage 4: MCP server with read tools and review tools, run locally against fixtures. Done when the example questions can be answered and every fixture review pair can be decided or undone in chat",
         "done": false
       },
       {
-        "task": "Snapshot storage (SQLite) with run-over-run price diffs",
+        "task": "Stage 5: network layer (proxy, sessions, header profiles, jitter, backoff, stop-on-block, bandwidth budget). Done when a dry run shows randomised timings, rotation and a clean stop on simulated 403",
         "done": false
       },
       {
-        "task": "Politeness layer: robots.txt, delays, concurrency caps, cache",
+        "task": "Stage 6: idealista source adapter (slicing, raw save, parser with JSON first and cheerio fallback, validation). Done when one full live run is stored with ≥ 95% complete fields and re-parse from raw works",
         "done": false
       },
       {
-        "task": "Deduplication of the same property across agencies",
+        "task": "Stage 7: scheduling (cron + random start, gone rule, photo backfill) and MCP deployed with its key. Done when 7 consecutive runs complete with no false gone spikes and data_status reflects them",
         "done": false
       },
       {
-        "task": "Market velocity metrics: days-on-market, absorption rate, price-cut rate, new-supply rate",
-        "done": false
-      },
-      {
-        "task": "Query API: listing(url) — one normalized property record",
-        "done": false
-      },
-      {
-        "task": "Query API: comparables(subject, rules) — scored comp set, distribution stats and velocity",
-        "done": false
-      },
-      {
-        "task": "Sample-size reporting and an explicit 'insufficient comparables' response",
-        "done": false
-      },
-      {
-        "task": "Proxy pool support: residential/rotating endpoints, sticky sessions, geo-targeting, failover",
-        "done": false
-      },
-      {
-        "task": "Scheduled runs + alert when a profile stops extracting",
-        "done": false
-      },
-      {
-        "task": "Postgres writer for larger datasets",
-        "done": false
-      },
-      {
-        "task": "CLI dashboard summarizing the latest run",
+        "task": "Stage 8 (optional): photo-review page, only if chat review proves too slow. Done when batch review works by keyboard and phone",
         "done": false
       }
     ],
-    "timestamp": "2026-05-01",
-    "images": [
-      "assets/propinsight_mockup.png"
-    ]
+    "timestamp": "2026-05-01"
   },
   {
     "id": "VC-008",
